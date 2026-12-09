@@ -1,6 +1,8 @@
 # DAV MOU Dashboard
 
-Dashboard tương tác về các bản ghi nhớ hợp tác (MOU) của Học viện Ngoại giao Việt Nam, 1996–2026, trình bày theo phong cách infographic một trang.
+Dashboard tương tác, toàn trang, về các bản ghi nhớ hợp tác (MOU) của Học viện Ngoại giao Việt Nam, 1996–2026, trình bày theo phong cách infographic.
+
+Logo Học viện lấy từ website chính thức dav.edu.vn (`assets/img/`).
 
 **Xem trực tiếp:** https://datphi2005-lab.github.io/dav-mou-dashboard/
 
