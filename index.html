@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DAV MOU Dashboard · Bản ghi nhớ hợp tác của Học viện Ngoại giao</title>
+  <meta name="description" content="Dashboard tương tác về các bản ghi nhớ hợp tác (MOU) của Học viện Ngoại giao Việt Nam, 1996–2026.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <main class="sheet" id="top">
+
+    <!-- ===== Hero ===== -->
+    <header class="hero">
+      <svg class="hero-globe" viewBox="0 0 400 400" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1.2">
+          <circle cx="200" cy="200" r="180"/>
+          <ellipse cx="200" cy="200" rx="60" ry="180"/>
+          <ellipse cx="200" cy="200" rx="120" ry="180"/>
+          <line x1="20" y1="200" x2="380" y2="200"/>
+          <path d="M45 110 H355 M45 290 H355 M95 50 H305 M95 350 H305"/>
+        </g>
+      </svg>
+      <p class="eyebrow">Học viện Ngoại giao · Diplomatic Academy of Vietnam</p>
+      <h1>DAV MOU<span>Bản ghi nhớ hợp tác</span></h1>
+      <p class="hero-sub">Toàn cảnh các bản ghi nhớ, thỏa thuận hợp tác mà Học viện Ngoại giao và Bộ Ngoại giao đã ký kết với đối tác trong nước và quốc tế, <strong id="hero-range">1996 – 2026</strong>.</p>
+    </header>
+
+    <!-- ===== Filters ===== -->
+    <nav class="filters" aria-label="Bộ lọc">
+      <label class="f">
+        <span>Loại đối tác</span>
+        <select id="f-type"><option value="">Tất cả</option></select>
+      </label>
+      <label class="f">
+        <span>Khu vực</span>
+        <select id="f-region"><option value="">Tất cả</option></select>
+      </label>
+      <label class="f">
+        <span>Quốc gia</span>
+        <select id="f-country"><option value="">Tất cả</option></select>
+      </label>
+      <label class="f f-sm">
+        <span>Từ năm</span>
+        <select id="f-from"></select>
+      </label>
+      <label class="f f-sm">
+        <span>Đến năm</span>
+        <select id="f-to"></select>
+      </label>
+      <button type="button" id="f-reset" class="btn-ghost" disabled>Xóa lọc</button>
+      <p class="f-status" id="f-status" aria-live="polite"></p>
+    </nav>
+
+    <!-- ===== KPIs ===== -->
+    <section class="kpis" aria-label="Chỉ số chính">
+      <div class="kpi kpi-hero">
+        <p class="kpi-label">Tổng số MOU</p>
+        <p class="kpi-value" id="k-total">–</p>
+        <p class="kpi-sub" id="k-total-sub">văn bản đã ký kết</p>
+      </div>
+      <div class="kpi">
+        <svg class="kpi-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>
+        <p class="kpi-label">Quốc gia đối tác</p>
+        <p class="kpi-value" id="k-countries">–</p>
+        <p class="kpi-sub" id="k-countries-sub">quốc gia &amp; vùng lãnh thổ</p>
+      </div>
+      <div class="kpi">
+        <svg class="kpi-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg>
+        <p class="kpi-label">Quốc tế · Trong nước</p>
+        <p class="kpi-value"><span id="k-intl">–</span><small> · </small><span id="k-dom">–</span></p>
+        <p class="kpi-sub" id="k-scope-sub">MOU theo quy mô</p>
+      </div>
+      <div class="kpi">
+        <svg class="kpi-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>
+        <p class="kpi-label">Tự động gia hạn</p>
+        <p class="kpi-value" id="k-ar">–</p>
+        <p class="kpi-sub" id="k-ar-sub">MOU có điều khoản AR</p>
+      </div>
+      <div class="kpi">
+        <svg class="kpi-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        <p class="kpi-label">Năm ký nhiều nhất</p>
+        <p class="kpi-value" id="k-peak">–</p>
+        <p class="kpi-sub" id="k-peak-sub">&nbsp;</p>
+      </div>
+    </section>
+
+    <!-- ===== 01 Trend ===== -->
+    <section class="block">
+      <div class="block-head">
+        <div>
+          <p class="num">01</p>
+          <h2>Số MOU ký kết theo năm</h2>
+          <p class="lede">Hoạt động ký kết tăng mạnh từ năm 2021. Bấm vào một cột để lọc theo năm đó.</p>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Kiểu hiển thị">
+          <button type="button" role="tab" aria-selected="true" data-mode="year">Theo năm</button>
+          <button type="button" role="tab" aria-selected="false" data-mode="cum">Lũy kế</button>
+        </div>
+      </div>
+      <div class="chart" id="c-year" style="height:320px" role="img" aria-label="Biểu đồ cột số MOU theo năm"></div>
+      <p class="note" id="n-year"></p>
+    </section>
+
+    <!-- ===== 02 Partner type + Region ===== -->
+    <section class="block grid-2">
+      <div>
+        <p class="num">02</p>
+        <h2>Loại đối tác</h2>
+        <p class="lede">Cơ sở giáo dục và nghiên cứu chiếm phần lớn. Bấm vào một phần để lọc.</p>
+        <div class="chart" id="c-type" style="height:340px" role="img" aria-label="Biểu đồ vành khuyên theo loại đối tác"></div>
+      </div>
+      <div>
+        <p class="num">03</p>
+        <h2>Khu vực</h2>
+        <p class="lede">Phân bố MOU theo châu lục của đối tác.</p>
+        <div class="chart" id="c-region" style="height:340px" role="img" aria-label="Biểu đồ thanh theo khu vực"></div>
+      </div>
+    </section>
+
+    <!-- ===== 04 Map ===== -->
+    <section class="block block-map">
+      <p class="num">04</p>
+      <h2>Bản đồ đối tác</h2>
+      <p class="lede">Màu càng đậm, số MOU với quốc gia đó càng nhiều. Bấm vào một quốc gia để lọc.</p>
+      <div class="chart" id="c-map" style="height:470px" role="img" aria-label="Bản đồ thế giới số MOU theo quốc gia"></div>
+    </section>
+
+    <!-- ===== 05 Top countries + 06 Term ===== -->
+    <section class="block grid-2">
+      <div>
+        <p class="num">05</p>
+        <h2>Top 10 quốc gia</h2>
+        <p class="lede">Những quốc gia có nhiều MOU nhất.</p>
+        <div class="chart" id="c-country" style="height:380px" role="img" aria-label="Biểu đồ thanh top 10 quốc gia"></div>
+      </div>
+      <div>
+        <p class="num">06</p>
+        <h2>Thời hạn hiệu lực</h2>
+        <p class="lede">Thời hạn được ghi trong văn bản.</p>
+        <div class="chart" id="c-term" style="height:250px" role="img" aria-label="Biểu đồ thanh theo thời hạn hiệu lực"></div>
+        <div class="ar-box">
+          <div class="ar-bar" id="ar-bar" role="img" aria-label=""><span class="ar-yes"></span><span class="ar-no"></span></div>
+          <ul class="ar-legend">
+            <li><i class="sw sw-yes"></i>Tự động gia hạn <b id="ar-yes">–</b></li>
+            <li><i class="sw sw-no"></i>Không / chưa ghi rõ <b id="ar-no">–</b></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 07 Signers + 08 Recent ===== -->
+    <section class="block grid-2">
+      <div>
+        <p class="num">07</p>
+        <h2>Lãnh đạo ký nhiều nhất</h2>
+        <p class="lede">Số MOU theo người ký (đã bỏ chức danh).</p>
+        <div class="chart" id="c-signer" style="height:340px" role="img" aria-label="Biểu đồ thanh theo người ký"></div>
+      </div>
+      <div>
+        <p class="num">08</p>
+        <h2>MOU mới nhất</h2>
+        <p class="lede">Các văn bản ký gần đây nhất.</p>
+        <ol class="timeline" id="recent"></ol>
+      </div>
+    </section>
+
+    <!-- ===== 09 Table ===== -->
+    <section class="block">
+      <div class="block-head">
+        <div>
+          <p class="num">09</p>
+          <h2>Danh sách MOU</h2>
+          <p class="lede">Bấm tiêu đề cột để sắp xếp. Tìm kiếm không cần gõ dấu.</p>
+        </div>
+        <div class="table-tools">
+          <input type="search" id="q" placeholder="Tìm đối tác, quốc gia, người ký…" aria-label="Tìm kiếm">
+          <button type="button" id="csv" class="btn-ghost">Tải CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="mou-table">
+          <thead>
+            <tr>
+              <th data-sort="stt" class="c-stt">STT</th>
+              <th data-sort="date" class="c-date">Ngày ký</th>
+              <th data-sort="name">Đối tác / Văn bản</th>
+              <th data-sort="country">Quốc gia</th>
+              <th data-sort="partnerType">Loại đối tác</th>
+              <th data-sort="signer">Người ký</th>
+              <th data-sort="term">Hiệu lực</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <p id="pager-info"></p>
+        <div id="pager-btns"></div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <p><strong>Nguồn dữ liệu:</strong> Bảng tổng hợp MOU của Học viện Ngoại giao (<span id="src-file">mou_data.xlsx</span>). AR = tự động gia hạn (automatically renewable).</p>
+      <p class="foot-meta">Dữ liệu cập nhật: <span id="src-date">–</span> · <a href="#top">Lên đầu trang ↑</a></p>
+    </footer>
+  </main>
+  <noscript><p class="noscript">Trang này cần JavaScript để hiển thị biểu đồ.</p></noscript>
+</body>
+</html>

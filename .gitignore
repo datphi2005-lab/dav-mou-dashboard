@@ -1,0 +1,5 @@
+# Source spreadsheets stay local (file metadata)
+*.xlsx
+*.xls
+.DS_Store
+__pycache__/
